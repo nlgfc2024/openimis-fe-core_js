@@ -98,7 +98,11 @@ function SearcherExport(props) {
       ...additionalFilters.filter((parameter) => !isOverriddenByOption(parameter)),
     ];
 
-    parameters.push(`fileFormat: "${exportFileFormat}"`);
+    // Options such as KYC exports may prescribe their file type. Do not add
+    // the page default as a second GraphQL argument in that case.
+    if (!optionArgumentNames.has('fileFormat') && !optionArgumentNames.has('file_format')) {
+      parameters.push(`fileFormat: "${exportFileFormat}"`);
+    }
     parameters.push(`fields: ${JSON.stringify(fields)}`);
     parameters.push(`fieldsColumns: "${JSON.stringify(columns).replace(/\"/g, '\\"')}"`);
     parameters.push(...exportOptionParameters);
