@@ -53,6 +53,7 @@ import ConfirmDialog from "./components/dialogs/ConfirmDialog";
 import SelectDialog from "./components/dialogs/SelectDialog";
 import AdvancedFiltersDialog from "./components/dialogs/AdvancedFiltersDialog";
 import WarningBox from "./components/generics/WarningBox";
+import DocumentViewer, { documentPreviewKind } from "./components/generics/DocumentViewer";
 import FeedbackBanner from "./components/generics/FeedbackBanner";
 import InfoBanner from "./components/generics/InfoBanner";
 import StatusChip from "./components/generics/StatusChip";
@@ -197,6 +198,7 @@ const DEFAULT_CONFIG = {
     { key: "core.JournalDrawer.pollInterval", ref: 2000 },
     { key: "core.KeepLegacyAlive.pollInterval", ref: 300000 },
     { key: "core.AsyncJobProgress", ref: AsyncJobProgress },
+    { key: "core.DocumentViewer", ref: DocumentViewer },
     { key: "core.AsyncJobProgress.pollInterval", ref: 3000 },
     { key: "core.YearPicker", ref: YearPicker },
     { key: "core.MonthPicker", ref: MonthPicker },
@@ -305,6 +307,8 @@ export {
   FatalError,
   AlertForwarder,
   WarningBox,
+  DocumentViewer,
+  documentPreviewKind,
   FeedbackBanner,
   InfoBanner,
   StatusChip,
