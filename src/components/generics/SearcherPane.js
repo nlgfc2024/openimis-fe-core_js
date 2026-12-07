@@ -110,6 +110,7 @@ class SearcherPane extends Component {
       setAppliedFiltersRowStructure = null,
       applyNumberCircle = null,
       compactLayout = false,
+      actionButtonClassName,
     } = this.props;
 
     return (
@@ -156,6 +157,7 @@ class SearcherPane extends Component {
                   startIcon={<ResetFilterIcon />}
                   onClick={this.debouncedReset}
                   label={formatMessage(this.props.intl, "core", "clearFilters")}
+                  className={actionButtonClassName}
                   borderless={false}
                 />
               )}
@@ -164,6 +166,7 @@ class SearcherPane extends Component {
                   startIcon={<DefaultSearchIcon />}
                   onClick={this.debouncedRefresh}
                   label={formatMessage(this.props.intl, "core", "applyFilters")}
+                  className={actionButtonClassName}
                   borderless={false}
                 />
               )}

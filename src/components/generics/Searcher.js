@@ -65,6 +65,10 @@ const styles = (theme) => ({
   resultsActionsHeader: {
     flex: "0 1 auto",
     minWidth: 0,
+    marginInlineStart: "auto",
+  },
+  resultsSelectionActions: {
+    "&:empty": { display: "none" },
   },
   resultsActions: {
     display: "flex",
@@ -72,10 +76,6 @@ const styles = (theme) => ({
     justifyContent: "flex-end",
     alignItems: "center",
     gap: theme.spacing(1),
-    "& .MuiButton-root": {
-      paddingLeft: theme.spacing(1.5),
-      paddingRight: theme.spacing(1.5),
-    },
   },
   tableHeaderAction: theme.table.headerAction,
   processing: {
@@ -632,6 +632,7 @@ class Searcher extends Component {
             setAppliedFiltersRowStructure={setAppliedFiltersRowStructure}
             applyNumberCircle={applyNumberCircle}
             compactLayout={compactLayout}
+            actionButtonClassName={compactLayout ? classes.actionButton : undefined}
           />
         )}
         {!!contributionKey && <Contributions contributionKey={contributionKey} />}
@@ -663,8 +664,7 @@ class Searcher extends Component {
                   {fetchedItems && (
                     <Grid item className={classes.resultsActionsHeader}>
                       <Grid container className={classes.resultsActions}>
-                        {showHeaderActionButtons && this.renderSearcherActions()}
-                        <Grid item>
+                        <Grid item className={classes.resultsSelectionActions}>
                           <StyledSelectionMenu
                             selectWithCheckbox={selectWithCheckbox}
                             refetch={this.applyFilters}
@@ -696,6 +696,7 @@ class Searcher extends Component {
                             exportOptions={exportOptions}
                           />
                         </Grid>
+                        {showHeaderActionButtons && this.renderSearcherActions()}
                       </Grid>
                     </Grid>
                   )}
