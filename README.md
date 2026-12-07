@@ -51,6 +51,7 @@ It is dedicated to be deployed as a module of [openimis-fe_js](https://github.co
 - `SearcherActionButton`: represents an action button used within a search interface.
 - `Form`: generic form. Manage dirty state, displays add/save button,...
 - `Table`: generic table. Headers (with -sort-actions), rows, optional setting - showOrdinalNumber that will show column with ordinal number as first column, ...
+- `DocumentViewer`: dialog showing stored documents (`[{ id, url, filename, label, mimetype, tableUrl }]`, `url` and `tableUrl` being paths under the API): PDFs and images in the page, spreadsheets as tables (from `tableUrl`), anything else for download. Moves between several documents and takes extra `actions` per document. `documentPreviewKind(mimetype)` tells which files it previews
 
 ## Role Right Translation Management
 
@@ -240,6 +241,7 @@ Monetary amount decimal places can be controlled using the global `fe-core.numbe
 - `core.MonthPicker`, contant-based month picker. Translation keys `month.null`, `month.1`,...
 - `core.LanguagePicker`, pick from available languages
 - `core.WarningBox`, simple alert component to show warnings or messages, with options to customize its look and size.
+- `core.DocumentViewer`, the `DocumentViewer` dialog, for modules that do not import fe-core directly.
 
 ## Dispatched Redux Actions
 
