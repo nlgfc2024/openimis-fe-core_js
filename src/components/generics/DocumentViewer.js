@@ -52,7 +52,8 @@ function useDocumentFile(document, enabled) {
         return response.blob();
       })
       .then((blob) => {
-        url = URL.createObjectURL(blob);
+        // Typed as the caller expects, so the frame never renders what the server sniffed it to be.
+        url = URL.createObjectURL(new Blob([blob], { type: document.mimetype }));
         setFile({ url, error: false, loading: false });
       })
       .catch((error) => {
