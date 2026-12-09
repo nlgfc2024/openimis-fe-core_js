@@ -235,6 +235,7 @@ export function combine(...hocs) {
 }
 
 export * from "./helpers/utils";
+export { tableRowStripeStyles } from "./helpers/tableStyles";
 
 export {
   Helmet,
