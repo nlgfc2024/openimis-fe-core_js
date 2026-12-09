@@ -660,27 +660,27 @@ class Searcher extends Component {
                         selectionMessage={selectionMessage}
                         selection={this.state.selection}
                       />
+                      {fetchedItems && showLeftHeaderExport && (
+                        <SearcherExport
+                          selection={this.state.selection}
+                          selectWithCheckbox={selectWithCheckbox}
+                          filters={this.state.filters}
+                          exportFetch={exportFetch}
+                          additionalExportFields={additionalExportFields}
+                          exportFields={exportFields}
+                          exportFieldsColumns={exportFieldsColumns}
+                          chooseExportableColumns={chooseExportableColumns}
+                          label={exportFieldLabel}
+                          chooseFileFormat={chooseFileFormat}
+                          exportFileFormats={exportFileFormats}
+                          exportFileFormat={exportFileFormat}
+                          setExportFileFormat={setExportFileFormat}
+                          downloadWithIconButton={downloadWithIconButton || enableHeaderActionButtons}
+                          displayClearAllColsButton={displayClearAllColsButton}
+                          exportOptions={exportOptions}
+                        />
+                      )}
                     </div>
-                    {fetchedItems && showLeftHeaderExport && (
-                      <SearcherExport
-                        selection={this.state.selection}
-                        selectWithCheckbox={selectWithCheckbox}
-                        filters={this.state.filters}
-                        exportFetch={exportFetch}
-                        additionalExportFields={additionalExportFields}
-                        exportFields={exportFields}
-                        exportFieldsColumns={exportFieldsColumns}
-                        chooseExportableColumns={chooseExportableColumns}
-                        label={exportFieldLabel}
-                        chooseFileFormat={chooseFileFormat}
-                        exportFileFormats={exportFileFormats}
-                        exportFileFormat={exportFileFormat}
-                        setExportFileFormat={setExportFileFormat}
-                        downloadWithIconButton={downloadWithIconButton || enableHeaderActionButtons}
-                        displayClearAllColsButton={displayClearAllColsButton}
-                        exportOptions={exportOptions}
-                      />
-                    )}
                   </Grid>
                   {fetchedItems && (
                     <Grid item className={classes.resultsActionsHeader}>
