@@ -598,10 +598,12 @@ class Searcher extends Component {
       displayClearAllColsButton,
       infoButtonContent = '',
       searcherActionsPosition = 'top-right',
+      exportPosition = 'header-right',
       compactLayout = false,
     } = this.props;
     const showHeaderActionButtons = enableHeaderActionButtons
       || (enableActionButtons && searcherActionsPosition === "header-right");
+    const showLeftHeaderExport = compactLayout && exportPosition === 'header-left';
     return (
       <Fragment>
 
@@ -659,6 +661,26 @@ class Searcher extends Component {
                         selection={this.state.selection}
                       />
                     </div>
+                    {fetchedItems && showLeftHeaderExport && (
+                      <SearcherExport
+                        selection={this.state.selection}
+                        selectWithCheckbox={selectWithCheckbox}
+                        filters={this.state.filters}
+                        exportFetch={exportFetch}
+                        additionalExportFields={additionalExportFields}
+                        exportFields={exportFields}
+                        exportFieldsColumns={exportFieldsColumns}
+                        chooseExportableColumns={chooseExportableColumns}
+                        label={exportFieldLabel}
+                        chooseFileFormat={chooseFileFormat}
+                        exportFileFormats={exportFileFormats}
+                        exportFileFormat={exportFileFormat}
+                        setExportFileFormat={setExportFileFormat}
+                        downloadWithIconButton={downloadWithIconButton || enableHeaderActionButtons}
+                        displayClearAllColsButton={displayClearAllColsButton}
+                        exportOptions={exportOptions}
+                      />
+                    )}
                   </Grid>
                   {fetchedItems && (
                     <Grid item className={classes.resultsActionsHeader}>
@@ -680,7 +702,7 @@ class Searcher extends Component {
                             actionsContributionKey={actionsContributionKey}
                             headerActionButtons={enableHeaderActionButtons}
                             filters={this.state.filters}
-                            exportable={exportable}
+                            exportable={exportable && !showLeftHeaderExport}
                             exportFetch={exportFetch}
                             exportFields={exportFields}
                             exportFieldsColumns={exportFieldsColumns}
