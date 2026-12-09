@@ -44,6 +44,7 @@ class ConstantBasedPicker extends Component {
       withNull = true,
       readOnly = false,
       required = false,
+      shrinkLabel,
     } = this.props;
     const { value } = this.state;
     if (!withNull && value === null && !!!constants) return null;
@@ -74,6 +75,7 @@ class ConstantBasedPicker extends Component {
         onChange={this._onChange}
         readOnly={readOnly}
         required={required}
+        shrinkLabel={shrinkLabel}
       />
     );
   }

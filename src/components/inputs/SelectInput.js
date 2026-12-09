@@ -70,6 +70,7 @@ class SelectInput extends Component {
       required = false,
       placeholder,
       title = '',
+      shrinkLabel = true,
     } = this.props;
     if (!options) return null;
     let valueStr = null;
@@ -82,7 +83,7 @@ class SelectInput extends Component {
       <Fragment>
         {!readOnly && (
           <FormControl required={required} fullWidth className={classes.formControl}>
-            <InputLabel shrink={true} className={classes.label}>
+            <InputLabel shrink={shrinkLabel} className={classes.label}>
               {strLabel ?? <FormattedMessage module={module} id={label} />}
             </InputLabel>
             <Select
