@@ -3,17 +3,18 @@ import { bindActionCreators } from "redux";
 import { injectIntl } from "react-intl";
 import { connect } from "react-redux";
 import {
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
   Typography,
   Grid,
+  IconButton,
+  Tooltip,
 } from "@material-ui/core";
 import ArrowDropDownIcon from "@material-ui/icons/ArrowDropDown";
 import ArrowRightIcon from "@material-ui/icons/ArrowRight";
+import CloseIcon from "@material-ui/icons/Close";
 import { clearAlert } from "../../actions";
 import { formatMessage } from "../../helpers/i18n";
 import { ensureArray } from "../../helpers/utils";
@@ -43,7 +44,16 @@ class AlertDialog extends Component {
       >
         {alert && (
           <>
-            {!isSuccess && <DialogTitle>{alert.title ?? formatMessage(intl, "core", "FatalError.title")}</DialogTitle>}
+            <Tooltip title={formatMessage(intl, "core", "close")}>
+              <IconButton
+                aria-label={formatMessage(intl, "core", "close")}
+                onClick={this.dismissAlert}
+                style={{ height: 44, position: "absolute", right: 8, top: 8, width: 44, zIndex: 1 }}
+              >
+                <CloseIcon />
+              </IconButton>
+            </Tooltip>
+            {!isSuccess && <DialogTitle style={{ paddingRight: 64 }}>{alert.title ?? formatMessage(intl, "core", "FatalError.title")}</DialogTitle>}
             <DialogContent>
               {isSuccess ? (
                 <FeedbackBanner severity="success" title={alert.title}>
@@ -78,11 +88,6 @@ class AlertDialog extends Component {
             </DialogContent>
           </>
         )}
-        <DialogActions>
-          <Button onClick={this.dismissAlert} color="primary" autoFocus>
-            {formatMessage(intl, "core", "close")}
-          </Button>
-        </DialogActions>
       </Dialog>
     );
   }

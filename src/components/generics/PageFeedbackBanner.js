@@ -12,7 +12,7 @@ const PageFeedbackBanner = ({ clearPageFeedback, pageFeedback }) => {
 
   return (
     <Box mb={2}>
-      <FeedbackBanner severity={pageFeedback.severity} title={pageFeedback.title}>
+      <FeedbackBanner onClose={clearPageFeedback} severity={pageFeedback.severity} title={pageFeedback.title}>
         {pageFeedback.message}
       </FeedbackBanner>
     </Box>
