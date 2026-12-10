@@ -77,6 +77,12 @@ const styles = (theme) => ({
       paddingRight: theme.spacing(1.5),
     },
   },
+  contributionActions: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: theme.spacing(1),
+  },
   tableHeaderAction: theme.table.headerAction,
   processing: {
     margin: theme.spacing(1),
@@ -172,15 +178,18 @@ class SelectionMenu extends Component {
           />
         )}
         {!!contributionKey && (
-          <Contributions
-            actionHandler={this.action}
-            refetch={this.props.refetch}
-            clearSelected={this.props.clearSelected}
-            withSelection={this.props.withSelection}
-            selection={this.props.selection}
-            contributionKey={contributionKey}
-            downloadWithIconButton={this.props.downloadWithIconButton || this.props.headerActionButtons}
-          />
+          <div className={this.props.classes.contributionActions}>
+            <Contributions
+              actionHandler={this.action}
+              refetch={this.props.refetch}
+              clearSelected={this.props.clearSelected}
+              withSelection={this.props.withSelection}
+              selection={this.props.selection}
+              contributionKey={contributionKey}
+              reverse={this.props.reverseContributions}
+              downloadWithIconButton={this.props.downloadWithIconButton || this.props.headerActionButtons}
+            />
+          </div>
         )}
       </Grid>
     </Grid>
@@ -224,6 +233,7 @@ class SelectionMenu extends Component {
               actionHandler={this.action}
               selection={this.props.selection}
               contributionKey={contributionKey}
+              reverse={this.props.reverseContributions}
             />
           )}
         </Menu>
@@ -594,6 +604,7 @@ class Searcher extends Component {
       enableActionButtons = false,
       enableHeaderActionButtons = false,
       searcherActions = [],
+      reverseActionContributions = false,
       downloadWithIconButton = false,
       displayClearAllColsButton,
       infoButtonContent = '',
@@ -679,6 +690,7 @@ class Searcher extends Component {
                             processing={processing}
                             actionsContributionKey={actionsContributionKey}
                             headerActionButtons={enableHeaderActionButtons}
+                            reverseContributions={reverseActionContributions}
                             filters={this.state.filters}
                             exportable={exportable}
                             exportFetch={exportFetch}
@@ -736,6 +748,7 @@ class Searcher extends Component {
                             processing={processing}
                             actionsContributionKey={actionsContributionKey}
                             headerActionButtons={enableHeaderActionButtons}
+                            reverseContributions={reverseActionContributions}
                             filters={this.state.filters}
                             exportable={exportable}
                             exportFetch={exportFetch}
