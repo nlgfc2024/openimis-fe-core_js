@@ -1,5 +1,6 @@
 import React, { createContext, useState, useContext, useCallback, useMemo } from "react";
-import { Typography, Snackbar } from "@material-ui/core";
+import { IconButton, Typography, Snackbar } from "@material-ui/core";
+import CloseIcon from "@material-ui/icons/Close";
 import MuiAlert from "@material-ui/lab/Alert";
 
 const CONFIG = {
@@ -13,8 +14,26 @@ const CONFIG = {
   },
 };
 
-function Alert(props) {
-  return <MuiAlert elevation={4} variant="filled" {...props} />;
+function Alert({ onClose, ...props }) {
+  return (
+    <MuiAlert
+      action={(
+        <IconButton
+          aria-label="Close"
+          color="inherit"
+          onClick={onClose}
+          size="small"
+          style={{ alignSelf: "flex-start", height: 44, marginTop: -6, width: 44 }}
+        >
+          <CloseIcon />
+        </IconButton>
+      )}
+      elevation={4}
+      onClose={onClose}
+      variant="filled"
+      {...props}
+    />
+  );
 }
 
 const ToastContext = createContext();
