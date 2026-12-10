@@ -26,6 +26,7 @@ import {
   SelectInput,
   clearCurrentPaginationPage,
 } from "@openimis/fe-core";
+import SearchFilterOptions from "../components/generics/SearchFilterOptions";
 import { fetchRoles, deleteRole } from "../actions";
 import {
   DEFAULT_PAGE_SIZE,
@@ -141,7 +142,7 @@ class RawRoleFilter extends Component {
             onChange={(roleRight) => this.onChangeRoleRight("roleRight", roleRight)}
           />
         </Grid>
-        <Grid item xs={3} className={classes.item}>
+        <SearchFilterOptions>
           <FormControlLabel
             label={formatMessage(intl, "core", "roleManagement.showHistory")}
             control={
@@ -151,7 +152,7 @@ class RawRoleFilter extends Component {
               />
             }
           />
-        </Grid>
+        </SearchFilterOptions>
       </Grid>
     );
   }
