@@ -26,6 +26,12 @@ import { formatMessage, formatMessageWithValues } from "../../helpers/i18n";
 
 const styles = (theme) => ({
   table: theme.table,
+  scrollableTable: {
+    "& .MuiTableRow-root:hover $stickyColumn, & .MuiTableRow-root.Mui-selected $stickyColumn, & tbody > tr:nth-of-type(even):not(.Mui-selected):not(:hover) $stickyColumn":
+      {
+        backgroundColor: "inherit",
+      },
+  },
   tableViewport: {
     maxWidth: "100%",
     overflowX: "auto",
@@ -73,7 +79,7 @@ const styles = (theme) => ({
     position: "sticky",
     left: 0,
     zIndex: 1,
-    backgroundColor: theme.palette.background.paper,
+    backgroundColor: theme.paper.body.backgroundColor,
     boxShadow: `1px 0 0 ${theme.palette.divider}`,
   },
   stickyColumnHeader: {
@@ -378,7 +384,7 @@ class Table extends Component {
             onWheel={withHorizontalScroll ? this.handleTableWheel : undefined}
           >
             <MUITable
-              className={classes.table}
+              className={clsx(classes.table, withHorizontalScroll && classes.scrollableTable)}
               size={size}
               style={
                 withHorizontalScroll
