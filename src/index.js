@@ -53,6 +53,7 @@ import ConfirmDialog from "./components/dialogs/ConfirmDialog";
 import SelectDialog from "./components/dialogs/SelectDialog";
 import AdvancedFiltersDialog from "./components/dialogs/AdvancedFiltersDialog";
 import WarningBox from "./components/generics/WarningBox";
+import SearchFilterOptions from "./components/generics/SearchFilterOptions";
 import DocumentViewer, { documentPreviewKind } from "./components/generics/DocumentViewer";
 import FeedbackBanner from "./components/generics/FeedbackBanner";
 import InfoBanner from "./components/generics/InfoBanner";
@@ -309,6 +310,7 @@ export {
   AlertForwarder,
   WarningBox,
   DocumentViewer,
+  SearchFilterOptions,
   documentPreviewKind,
   FeedbackBanner,
   InfoBanner,
