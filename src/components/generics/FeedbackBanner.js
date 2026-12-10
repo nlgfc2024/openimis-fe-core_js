@@ -16,7 +16,7 @@ const icons = {
 };
 
 const useStyles = makeStyles((theme) => ({
-  root: ({ severity }) => {
+  root: ({ severity, onClose }) => {
     const palette = theme.palette[severity] || theme.palette.info;
     return {
       alignItems: "flex-start",
