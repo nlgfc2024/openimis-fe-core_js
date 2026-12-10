@@ -610,6 +610,7 @@ class Searcher extends Component {
       infoButtonContent = '',
       searcherActionsPosition = 'top-right',
       compactLayout = false,
+      withHorizontalScroll = false,
     } = this.props;
     const showHeaderActionButtons = enableHeaderActionButtons
       || (enableActionButtons && searcherActionsPosition === "header-right");
@@ -777,6 +778,7 @@ class Searcher extends Component {
                     size="small"
                     module={module}
                     selectWithCheckbox={selectWithCheckbox}
+                    withHorizontalScroll={withHorizontalScroll}
                     fetching={fetchingItems}
                     preHeaders={!!preHeaders && preHeaders(this.state.selection)}
                     headers={headers(this.state.filters)}
