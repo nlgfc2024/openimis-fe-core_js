@@ -90,7 +90,7 @@ class Form extends Component {
     const inlineSaveLabel = saveButtonLabel
       ? formatMessage(this.props.intl, module, saveButtonLabel)
       : saveTooltip || formatMessage(this.props.intl, module, "saveTooltip");
-    const inlineCancelLabel = cancelButtonLabel ? formatMessage(this.props.intl, module, cancelButtonLabel) : "Cancel";
+    const inlineCancelLabel = formatMessage(this.props.intl, cancelButtonLabel ? module : "core", cancelButtonLabel || "Form.cancel");
 
     const defaultTooltips = [
       {

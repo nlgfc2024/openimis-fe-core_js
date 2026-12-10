@@ -261,6 +261,7 @@
   "core.create.buttonText": "Create New",
   "core.edit.buttonText": "Edit",
   "core.cancel.buttonText": "Cancel",
+  "core.Form.cancel": "Cancel",
   "core.save.buttonText": "Save",
   "core.back.buttonText": "Back",
   "roleManagement.editButton.buttonText": "Edit",
