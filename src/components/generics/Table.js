@@ -376,7 +376,11 @@ class Table extends Component {
           </Grid>
         )}
         <Divider />
-        <Box className={withHorizontalScroll ? classes.tableViewportContainer : undefined}>
+        <Box
+          position="relative"
+          overflow={withHorizontalScroll ? undefined : "auto"}
+          className={withHorizontalScroll ? classes.tableViewportContainer : undefined}
+        >
           <Box
             className={withHorizontalScroll ? classes.tableViewport : undefined}
             ref={this.tableViewportRef}
@@ -387,11 +391,13 @@ class Table extends Component {
               className={clsx(classes.table, withHorizontalScroll && classes.scrollableTable)}
               size={size}
               style={
-                withHorizontalScroll
+                hasColumnWidths || withHorizontalScroll
                   ? {
                       tableLayout: hasColumnWidths ? "fixed" : undefined,
-                      width: "100%",
-                      minWidth: "100%",
+                      ...(withHorizontalScroll && {
+                        width: "100%",
+                        minWidth: "100%",
+                      }),
                     }
                   : undefined
               }
