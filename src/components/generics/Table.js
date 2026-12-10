@@ -27,7 +27,7 @@ import { formatMessage, formatMessageWithValues } from "../../helpers/i18n";
 const styles = (theme) => ({
   table: theme.table,
   scrollableTable: {
-    "& .MuiTableRow-root:hover $stickyColumn, & .MuiTableRow-root.Mui-selected $stickyColumn, & tbody > tr:nth-of-type(even):not(.Mui-selected):not(:hover) $stickyColumn":
+    "& .MuiTableRow-root.Mui-selected $stickyColumn, & tbody > tr:nth-of-type(even):not(.Mui-selected):not(:hover) $stickyColumn":
       {
         backgroundColor: "inherit",
       },
