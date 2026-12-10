@@ -57,6 +57,7 @@ class Form extends Component {
       enableSaveButton = true,
       saveButtonVariant = "inline",
       saveButtonLabel = null,
+      saveButtonAlignment = "left",
       classes,
       module,
       back,
@@ -204,8 +205,8 @@ class Form extends Component {
                 )}
                 {showInlineSaveButton && (
                   <Grid item xs={12}>
-                    <Grid container className={classes.item}>
-                      <Grid item xs={12} className={classes.item}>
+                    <Grid container className={classes.item} justify={saveButtonAlignment === "right" ? "flex-end" : "flex-start"}>
+                      <Grid item className={classes.item}>
                         <Button
                           color="primary"
                           variant="contained"

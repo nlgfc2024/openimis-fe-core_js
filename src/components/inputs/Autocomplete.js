@@ -40,6 +40,7 @@ const Autocomplete = (props) => {
     renderInput,
     noOptionsText,
     limitTags,
+    shrinkLabel = value !== undefined,
   } = props;
   const modulesManager = useModulesManager();
   const minCharLookup = modulesManager.getConf("fe-admin", "usersMinCharLookup", 2);
@@ -108,7 +109,7 @@ const Autocomplete = (props) => {
                 {...inputProps}
                 variant="standard"
                 required={required}
-                InputLabelProps={{ shrink: value !== undefined }}
+                InputLabelProps={{ shrink: shrinkLabel }}
                 label={withLabel && (label || formatMessage("label"))}
                 placeholder={!readOnly && withPlaceholder && (placeholder || formatMessage("placeholder"))}
               />
