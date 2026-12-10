@@ -93,6 +93,7 @@ class TextInput extends Component {
       inputProps = {},
       formatInput = null,
       helperText,
+      shrinkLabel = false,
       type,
       ...others
     } = this.props;
@@ -108,6 +109,7 @@ class TextInput extends Component {
         label={!!label && formatMessage(intl, module, label)}
         InputLabelProps={{
           className: classes.label,
+          ...(shrinkLabel ? { shrink: true } : {}),
         }}
         InputProps={{ inputProps, startAdornment, endAdornment }}
         onChange={this._onChange}
