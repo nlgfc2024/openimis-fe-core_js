@@ -13,6 +13,7 @@ import {
 } from '@openimis/fe-core';
 import _debounce from 'lodash/debounce';
 import { injectIntl } from 'react-intl';
+import SearchFilterOptions from './SearchFilterOptions';
 
 export const useFilterChangeHandler = (onChangeFilters) => {
   const debouncedOnChangeFilters = _debounce(onChangeFilters, 300);
@@ -51,21 +52,19 @@ function FilterTextInput({
 }
 
 function FilterCheckbox({
-  classes, module, checked, onChange, label, intl, filterName,
+  module, checked, onChange, label, intl, filterName,
 }) {
   return (
-    <Grid item xs={3} className={classes.item}>
-      <FormControlLabel
-        control={(
-          <Checkbox
-            checked={checked}
-            onChange={onChange}
-            name={filterName}
-          />
-        )}
-        label={formatMessage(intl, module, label)}
-      />
-    </Grid>
+    <FormControlLabel
+      control={(
+        <Checkbox
+          checked={checked}
+          onChange={onChange}
+          name={filterName}
+        />
+      )}
+      label={formatMessage(intl, module, label)}
+    />
   );
 }
 
@@ -77,10 +76,23 @@ function Filter({
   onChangeFilters,
   filterFields,
   pickerFields,
-  checkboxFields,
+  checkboxFields = [],
+  checkboxesInOptionsRow = false,
   withLocationFilter,
+  children,
 }) {
   const { onChangeStringFilter, onChangeFilter } = useFilterChangeHandler(onChangeFilters);
+  const checkboxes = checkboxFields.map((field) => (
+    <FilterCheckbox
+      key={field.name}
+      checked={filters?.[field.name]?.value ?? false}
+      onChange={(event) => onChangeFilter(field.name, event.target.checked)}
+      label={field.label}
+      intl={intl}
+      module={moduleName}
+      filterName={field.name}
+    />
+  ));
 
   return (
     <Grid container className={classes.form}>
@@ -107,17 +119,10 @@ function Filter({
         </Grid>
       ))}
 
-      {checkboxFields.map((field) => (
-        <FilterCheckbox
-          classes={classes}
-          key={field.name}
-          checked={filters?.[field.name]?.value ?? false}
-          onChange={(event) => onChangeFilter(field.name, event.target.checked)}
-          label={field.label}
-          intl={intl}
-          module={moduleName}
-          filterName={field.name}
-        />
+      {!checkboxesInOptionsRow && checkboxes.map((checkbox) => (
+        <Grid item xs={3} className={classes.item} key={checkbox.key}>
+          {checkbox}
+        </Grid>
       ))}
 
       {withLocationFilter && (
@@ -130,6 +135,10 @@ function Filter({
             anchor="parentLocation"
           />
         </Grid>
+      )}
+      {children}
+      {checkboxesInOptionsRow && checkboxes.length > 0 && (
+        <SearchFilterOptions>{checkboxes}</SearchFilterOptions>
       )}
     </Grid>
   );
