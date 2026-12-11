@@ -113,6 +113,7 @@ function fetchSubmenuConfig(modulesManager, allEntries, entries, menuId, rights)
   const isMenuConfigEmpty = !(menuConfig?.length);
   const submenuMapping = {};
   const menuIcons = {};
+  const menuNames = {};
   const copyOfEntries = entries;
 
   if (!isMenuConfigEmpty) {
@@ -124,6 +125,10 @@ function fetchSubmenuConfig(modulesManager, allEntries, entries, menuId, rights)
           if (submenu.icon) {
             menuIcons[submenu.id] = submenu.icon;
           }
+          // A configured name replaces the module's text for that item, as a menu's name does
+          if (submenu.name) {
+            menuNames[submenu.id] = submenu.name;
+          }
         });
       });
 
@@ -134,6 +139,7 @@ function fetchSubmenuConfig(modulesManager, allEntries, entries, menuId, rights)
           ...entry,
           position: submenuMapping[entry.id] || null,
           icon: customIcon ? getIconComponent(customIcon) : entry.icon,
+          text: menuNames[entry.id] || entry.text,
         };
       })
       .filter(entry => entry.position !== null)

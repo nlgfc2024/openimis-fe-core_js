@@ -310,6 +310,7 @@ This document provides guidance on how to configure the Main Menu and its Submen
    - **`filter`:** Logic to determine visibility based on user permissions.
 3. **Positioning:**
    - The `position` attribute determines the order of menus and submenus in the interface.
+   - A submenu entry can also set `name` and `icon`. `name` replaces the module's label for that item in that menu (e.g. `{"id": "msrEtl.configs", "position": 1, "name": "Import MSR data"}`); without it the module's own label is shown.
 4. **Dynamic Linking:**
    - New menus can be created dynamically, but submenus must be linked to existing application logic.
 5. **Keeping old approach:**
