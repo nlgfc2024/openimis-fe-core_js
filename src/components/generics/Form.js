@@ -58,6 +58,8 @@ class Form extends Component {
       saveButtonVariant = "inline",
       saveButtonLabel = null,
       saveButtonAlignment = "left",
+      cancel = null,
+      cancelButtonLabel = null,
       classes,
       module,
       back,
@@ -88,6 +90,7 @@ class Form extends Component {
     const inlineSaveLabel = saveButtonLabel
       ? formatMessage(this.props.intl, module, saveButtonLabel)
       : saveTooltip || formatMessage(this.props.intl, module, "saveTooltip");
+    const inlineCancelLabel = formatMessage(this.props.intl, cancelButtonLabel ? module : "core", cancelButtonLabel || "Form.cancel");
 
     const defaultTooltips = [
       {
@@ -207,6 +210,7 @@ class Form extends Component {
                   <Grid item xs={12}>
                     <Grid container className={classes.item} justify={saveButtonAlignment === "right" ? "flex-end" : "flex-start"}>
                       <Grid item className={classes.item}>
+                        {!!cancel && <Button onClick={cancel}>{inlineCancelLabel}</Button>}
                         <Button
                           color="primary"
                           variant="contained"
