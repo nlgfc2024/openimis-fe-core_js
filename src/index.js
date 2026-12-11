@@ -144,6 +144,7 @@ import { createFieldsBasedOnJSON, renderInputComponent } from "./helpers/json-ha
 import withModulesManager, { useModulesManager } from "./helpers/modules";
 import { formatJsonField } from "./helpers/jsonExt";
 import { RIGHT_ROLE_SEARCH, CLEARED_STATE_FILTER, EXPORT_FILE_FORMATS } from "./constants";
+export { DEFAULT_PAGE_SIZE, ROWS_PER_PAGE_OPTIONS } from "./constants";
 import { authMiddleware } from "./middlewares";
 import RefreshAuthToken from "./components/RefreshAuthToken";
 import UserActivityReport from "./reports/UserActivityReport";
