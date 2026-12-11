@@ -26,6 +26,38 @@ import { formatMessage, formatMessageWithValues } from "../../helpers/i18n";
 
 const styles = (theme) => ({
   table: theme.table,
+  scrollableTable: {
+    "& .MuiTableRow-root.Mui-selected $stickyColumn, & tbody > tr:nth-of-type(even):not(.Mui-selected):not(:hover) $stickyColumn":
+      {
+        backgroundColor: "inherit",
+      },
+  },
+  tableViewport: {
+    maxWidth: "100%",
+    overflowX: "auto",
+    scrollbarWidth: "thin",
+    scrollbarColor: `${theme.palette.text.disabled} ${theme.palette.background.paper}`,
+    "&::-webkit-scrollbar": {
+      height: theme.spacing(1),
+    },
+    "&::-webkit-scrollbar-thumb": {
+      backgroundColor: theme.palette.action.disabled,
+      borderRadius: theme.shape.borderRadius,
+    },
+  },
+  tableViewportContainer: {
+    position: "relative",
+    minWidth: 0,
+  },
+  tableEdgeFade: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    width: theme.spacing(1),
+    pointerEvents: "none",
+    background: `linear-gradient(to right, transparent, ${theme.palette.divider})`,
+  },
   tableTitle: theme.table.title,
   tableHeader: theme.table.header,
   tableRow: theme.table.row,
@@ -39,6 +71,23 @@ const styles = (theme) => ({
   tableHighlightedAltCell: theme.table.highlightedAltCell,
   tableDisabledRow: theme.table.disabledRow,
   tableDisabledCell: theme.table.disabledCell,
+  scrollableCell: {
+    whiteSpace: "normal",
+    overflowWrap: "anywhere",
+  },
+  stickyColumn: {
+    position: "sticky",
+    left: 0,
+    zIndex: 1,
+    backgroundColor: theme.paper.body.backgroundColor,
+    boxShadow: `1px 0 0 ${theme.palette.divider}`,
+  },
+  stickyColumnHeader: {
+    zIndex: 3,
+  },
+  stickyColumnInherit: {
+    backgroundColor: "inherit",
+  },
   // A flex footer leaves the table layout and squeezes the pager; as a table row it spans the table, pager on the right
   tableFooter: theme.table.footer,
   pager: theme.table.pager,
@@ -68,7 +117,10 @@ class Table extends Component {
   state = {
     selection: {},
     ordinalNumberFrom: null,
+    hasMoreHorizontalContent: false,
   };
+
+  tableViewportRef = React.createRef();
 
   _atom = (a) =>
     !!a &&
@@ -78,6 +130,10 @@ class Table extends Component {
     }, {});
 
   componentDidMount() {
+    if (this.props.withHorizontalScroll) {
+      this.updateHorizontalScrollState();
+      window.addEventListener("resize", this.updateHorizontalScrollState);
+    }
     if (this.props.withSelection) {
       this.setState((state, props) => ({
         selection: this._atom(props.selection || []),
@@ -85,7 +141,22 @@ class Table extends Component {
     }
   }
 
+  componentWillUnmount() {
+    window.removeEventListener("resize", this.updateHorizontalScrollState);
+  }
+
   componentDidUpdate(prevProps, prevState, snapshot) {
+    if (prevProps.withHorizontalScroll !== this.props.withHorizontalScroll) {
+      if (this.props.withHorizontalScroll) {
+        window.addEventListener("resize", this.updateHorizontalScrollState);
+        this.updateHorizontalScrollState();
+      } else {
+        window.removeEventListener("resize", this.updateHorizontalScrollState);
+        this.setState({ hasMoreHorizontalContent: false });
+      }
+    } else if (this.props.withHorizontalScroll) {
+      this.updateHorizontalScrollState();
+    }
     if (this.props.withSelection && prevProps.selectAll !== this.props.selectAll) {
       this.setState(
         (state, props) => ({
@@ -107,6 +178,30 @@ class Table extends Component {
       return this.props.itemIdentifier(i);
     } else {
       return i.uuid;
+    }
+  };
+
+  updateHorizontalScrollState = () => {
+    if (!this.props.withHorizontalScroll) return;
+    const viewport = this.tableViewportRef.current;
+    if (!viewport) return;
+
+    const hasMoreHorizontalContent = viewport.scrollLeft + viewport.clientWidth < viewport.scrollWidth - 1;
+    if (this.state.hasMoreHorizontalContent !== hasMoreHorizontalContent) {
+      this.setState({ hasMoreHorizontalContent });
+    }
+  };
+
+  handleTableWheel = (event) => {
+    if (!this.props.withHorizontalScroll) return;
+    const viewport = this.tableViewportRef.current;
+    if (!viewport || !event.shiftKey || !event.deltaY) return;
+
+    const maxScrollLeft = viewport.scrollWidth - viewport.clientWidth;
+    const nextScrollLeft = Math.max(0, Math.min(maxScrollLeft, viewport.scrollLeft + event.deltaY));
+    if (nextScrollLeft !== viewport.scrollLeft) {
+      event.preventDefault();
+      viewport.scrollLeft = nextScrollLeft;
     }
   };
 
@@ -209,6 +304,7 @@ class Table extends Component {
       disableDeleteOnEmptyRow = false,
       selectWithCheckbox = false,
       withSelection = false,
+      withHorizontalScroll = false,
     } = this.props;
     const { ordinalNumberFrom } = this.state;
     let localHeaders = [...(headers || [])];
@@ -253,8 +349,14 @@ class Table extends Component {
     if (hasColumnWidths && selectWithCheckbox && withSelection) {
       localColumnWidths.unshift(undefined);
     }
+    const stickyFormatterIndex = withHorizontalScroll
+      ? localItemFormatters.findIndex(
+          (formatter, index) => formatter !== null && !(colSpans.length > index && !colSpans[index]),
+        )
+      : -1;
+    const stickyHeaderIndex = stickyFormatterIndex < 0 ? -1 : stickyFormatterIndex + (showOrdinalNumber ? 1 : 0);
     return (
-      <Box position="relative" overflow="auto">
+      <Box position="relative">
         {header && (
           <Grid container alignItems="center" justify="space-between" className={classes.tableTitle}>
             {extendHeader ? (
@@ -274,177 +376,234 @@ class Table extends Component {
           </Grid>
         )}
         <Divider />
-        <MUITable
-          className={classes.table}
-          size={size}
-          style={localColumnWidths.length ? { tableLayout: "fixed" } : undefined}
+        <Box
+          position="relative"
+          overflow={withHorizontalScroll ? undefined : "auto"}
+          className={withHorizontalScroll ? classes.tableViewportContainer : undefined}
         >
-          {localColumnWidths.length > 0 && (
-            <colgroup>
-              {localColumnWidths.map((width, index) => (
-                <col key={`col-${index}`} style={width ? { width } : undefined} />
-              ))}
-            </colgroup>
-          )}
-          {!!localPreHeaders && localPreHeaders.length > 0 && (
-            <TableHead>
-              <TableRow>
-                {localPreHeaders.map((h, idx) => {
-                  if (headerSpans.length > idx && !headerSpans[idx]) return null;
-                  return (
-                    <TableCell
-                      colSpan={headerSpans.length > idx ? headerSpans[idx] : 1}
-                      className={clsx(classes.tableHeader, aligns.length > idx && classes[aligns[idx]])}
-                      key={`preh-${idx}`}
-                    >
-                      {!!h && h}
-                    </TableCell>
-                  );
-                })}
-              </TableRow>
-            </TableHead>
-          )}
-          {!!localHeaders && localHeaders.length > 0 && (
-            <TableHead>
-              <TableRow>
-                {selectWithCheckbox && withSelection && (
-                  <TableCell padding="checkbox">
-                    <Checkbox
-                      color="primary"
-                      indeterminate={numSelected > 0 && numSelected < count}
-                      checked={count > 0 && numSelected === count}
-                      onChange={(e) => this.selectAll(e)}
-                    />
-                  </TableCell>
-                )}
-                {localHeaders.map((h, idx) => {
-                  if (headerSpans.length > idx && !headerSpans[idx]) return null;
-                  return (
-                    <TableCell colSpan={headerSpans.length > idx ? headerSpans[idx] : 1} key={`h-${idx}`}>
-                      {!!h && (
-                        <Box
-                          style={{
-                            width: "100%",
-                            cursor: headerActions.length > idx && !!headerActions[idx][0] ? "pointer" : "",
-                          }}
-                          onClick={headerActions.length > idx ? headerActions[idx][0] : null}
-                          display="flex"
-                          className={classes.tableHeader}
-                          alignItems="center"
-                          justifyContent={aligns.length > idx ? aligns[idx] : "left"}
-                        >
-                          <Box>
-                            {typeof h === "function" ? (
-                              <Box>{() => h(this.state, this.props)}</Box>
-                            ) : (
-                              <FormattedMessage module={module} id={h} />
-                            )}
-                          </Box>
-                          {headerActions.length > idx ? this.headerAction(headerActions[idx][1]) : null}
-                        </Box>
-                      )}
-                    </TableCell>
-                  );
-                })}
-              </TableRow>
-            </TableHead>
-          )}
-          <TableBody>
-            {items &&
-              items.length > 0 &&
-              items.map((i, iidx) => (
-                <TableRow
-                  key={iidx}
-                  selected={this.isSelected(i)}
-                  onClick={(e) => !selectWithCheckbox && this.select(i, e)}
-                  onContextMenu={onDoubleClick ? () => onDoubleClick(i, true) : undefined}
-                  onDoubleClick={onDoubleClick ? () => onDoubleClick(i) : undefined}
-                  className={clsx(
-                    classes.tableRow,
-                    !!rowLocked && rowLocked(i) ? classes.tableLockedRow : null,
-                    !!rowHighlighted && rowHighlighted(i) ? classes.tableHighlightedRow : null,
-                    !!rowHighlightedAlt && rowHighlightedAlt(i) ? classes.tableHighlightedAltRow : null,
-                    !!rowSecondaryHighlighted && rowSecondaryHighlighted(i)
-                      ? classes.tableSecondaryHighlightedRow
-                      : null,
-                    !!rowDisabled && rowDisabled(i) ? classes.tableDisabledRow : null,
-                    !!onDoubleClick && classes.clickable,
-                  )}
-                >
-                  {selectWithCheckbox && withSelection && (
-                    <TableCell padding="checkbox">
-                      <Checkbox checked={this.isSelected(i)} onChange={(e) => this.select(i, e)} color="primary" />
-                    </TableCell>
-                  )}
-                  {showOrdinalNumber && (
-                    <TableCell
-                      className={clsx(
-                        !!rowLocked && rowLocked(i) ? classes.tableLockedCell : null,
-                        !!rowHighlighted && rowHighlighted(i) ? classes.tableHighlightedCell : null,
-                        !!rowHighlightedAlt && rowHighlightedAlt(i) ? classes.tableHighlightedAltCell : null,
-                        !!rowSecondaryHighlighted && rowSecondaryHighlighted(i)
-                          ? classes.tableSecondaryHighlightedCell
-                          : null,
-                        !!rowDisabled && rowDisabled(i) ? classes.tableDisabledCell : null,
-                        aligns.length > 0 && classes[aligns[0]],
-                      )}
-                      key={`v-${this.calculateOrdinalNumber(iidx, withPagination, items.length)}-0`}
-                    >
-                      <span>{this.calculateOrdinalNumber(iidx, withPagination, items.length)}</span>
-                    </TableCell>
-                  )}
-                  {localItemFormatters &&
-                    localItemFormatters.map((f, fidx) => {
-                      if (colSpans.length > fidx && !colSpans[fidx]) return null;
-                      // NOTE: The 'f' function can explicitly be set to null, enabling the option to omit
-                      // a column  and suppress its display under specific conditions.
-                      if (f === null) return null;
+          <Box
+            className={withHorizontalScroll ? classes.tableViewport : undefined}
+            ref={this.tableViewportRef}
+            onScroll={withHorizontalScroll ? this.updateHorizontalScrollState : undefined}
+            onWheel={withHorizontalScroll ? this.handleTableWheel : undefined}
+          >
+            <MUITable
+              className={clsx(classes.table, withHorizontalScroll && classes.scrollableTable)}
+              size={size}
+              style={
+                hasColumnWidths || withHorizontalScroll
+                  ? {
+                      tableLayout: hasColumnWidths ? "fixed" : undefined,
+                      ...(withHorizontalScroll && {
+                        width: "100%",
+                        minWidth: "100%",
+                      }),
+                    }
+                  : undefined
+              }
+            >
+              {localColumnWidths.length > 0 && (
+                <colgroup>
+                  {localColumnWidths.map((width, index) => (
+                    <col key={`col-${index}`} style={width ? { width } : undefined} />
+                  ))}
+                </colgroup>
+              )}
+              {!!localPreHeaders && localPreHeaders.length > 0 && (
+                <TableHead>
+                  <TableRow>
+                    {localPreHeaders.map((h, idx) => {
+                      if (headerSpans.length > idx && !headerSpans[idx]) return null;
                       return (
                         <TableCell
-                          colSpan={colSpans.length > fidx ? colSpans[fidx] : 1}
+                          colSpan={headerSpans.length > idx ? headerSpans[idx] : 1}
                           className={clsx(
-                            !!rowLocked && rowLocked(i) ? classes.tableLockedCell : null,
-                            !!rowHighlighted && rowHighlighted(i) ? classes.tableHighlightedCell : null,
-                            !!rowHighlightedAlt && rowHighlightedAlt(i) ? classes.tableHighlightedAltCell : null,
-                            !!rowSecondaryHighlighted && rowSecondaryHighlighted(i)
-                              ? classes.tableSecondaryHighlightedCell
-                              : null,
-                            !!rowDisabled && rowDisabled(i) ? classes.tableDisabledCell : null,
-                            aligns.length > fidx && classes[aligns[fidx]],
+                            classes.tableHeader,
+                            aligns.length > idx && classes[aligns[idx]],
+                            withHorizontalScroll && classes.scrollableCell,
                           )}
-                          key={`v-${iidx}-${fidx}`}
+                          key={`preh-${idx}`}
                         >
-                          {f(i, iidx)}
+                          {!!h && h}
                         </TableCell>
                       );
                     })}
-                </TableRow>
-              ))}
-          </TableBody>
-          {!!withPagination && !!count && (
-            <TableFooter className={classes.tableFooter}>
-              <TableRow>
-                <TablePagination
-                  className={classes.pager}
-                  colSpan={localItemFormatters.length + (selectWithCheckbox ? 1 : 0)}
-                  labelRowsPerPage={formatMessage(intl, "core", "rowsPerPage")}
-                  labelDisplayedRows={({ from, to, count }) => {
-                    if (this.state.ordinalNumberFrom !== from) this.setState({ ordinalNumberFrom: from });
-                    return `${from}-${to} ${formatMessageWithValues(intl, "core", "ofPages")} ${count}`;
-                  }}
-                  count={count}
-                  page={page}
-                  rowsPerPage={rowsPerPage}
-                  rowsPerPageOptions={rowsPerPageOptions}
-                  onRowsPerPageChange={(e) => onChangeRowsPerPage(e.target.value)}
-                  onPageChange={onChangePage}
-                  nextIconButtonText={formatMessage(intl, "core", "Table.nextPage")}
-                  backIconButtonText={formatMessage(intl, "core", "Table.previousPage")}
-                />
-              </TableRow>
-            </TableFooter>
+                  </TableRow>
+                </TableHead>
+              )}
+              {!!localHeaders && localHeaders.length > 0 && (
+                <TableHead>
+                  <TableRow>
+                    {selectWithCheckbox && withSelection && (
+                      <TableCell padding="checkbox">
+                        <Checkbox
+                          color="primary"
+                          indeterminate={numSelected > 0 && numSelected < count}
+                          checked={count > 0 && numSelected === count}
+                          onChange={(e) => this.selectAll(e)}
+                        />
+                      </TableCell>
+                    )}
+                    {localHeaders.map((h, idx) => {
+                      if (headerSpans.length > idx && !headerSpans[idx]) return null;
+                      return (
+                        <TableCell
+                          colSpan={headerSpans.length > idx ? headerSpans[idx] : 1}
+                          className={clsx(
+                            withHorizontalScroll && classes.scrollableCell,
+                            idx === stickyHeaderIndex && classes.stickyColumn,
+                            idx === stickyHeaderIndex && classes.stickyColumnHeader,
+                          )}
+                          key={`h-${idx}`}
+                        >
+                          {!!h && (
+                            <Box
+                              style={{
+                                width: "100%",
+                                cursor: headerActions.length > idx && !!headerActions[idx][0] ? "pointer" : "",
+                              }}
+                              onClick={headerActions.length > idx ? headerActions[idx][0] : null}
+                              display="flex"
+                              className={classes.tableHeader}
+                              alignItems="center"
+                              justifyContent={aligns.length > idx ? aligns[idx] : "left"}
+                            >
+                              <Box>
+                                {typeof h === "function" ? (
+                                  <Box>{() => h(this.state, this.props)}</Box>
+                                ) : (
+                                  <FormattedMessage module={module} id={h} />
+                                )}
+                              </Box>
+                              {headerActions.length > idx ? this.headerAction(headerActions[idx][1]) : null}
+                            </Box>
+                          )}
+                        </TableCell>
+                      );
+                    })}
+                  </TableRow>
+                </TableHead>
+              )}
+              <TableBody>
+                {items &&
+                  items.length > 0 &&
+                  items.map((i, iidx) => {
+                    const stickyColumnInheritsBackground =
+                      withHorizontalScroll &&
+                      (this.isSelected(i) ||
+                        (!!rowLocked && rowLocked(i)) ||
+                        (!!rowHighlighted && rowHighlighted(i)) ||
+                        (!!rowHighlightedAlt && rowHighlightedAlt(i)) ||
+                        (!!rowSecondaryHighlighted && rowSecondaryHighlighted(i)) ||
+                        (!!rowDisabled && rowDisabled(i)));
+                    return (
+                      <TableRow
+                        key={iidx}
+                        selected={this.isSelected(i)}
+                        onClick={(e) => !selectWithCheckbox && this.select(i, e)}
+                        onContextMenu={onDoubleClick ? () => onDoubleClick(i, true) : undefined}
+                        onDoubleClick={onDoubleClick ? () => onDoubleClick(i) : undefined}
+                        className={clsx(
+                          classes.tableRow,
+                          !!rowLocked && rowLocked(i) ? classes.tableLockedRow : null,
+                          !!rowHighlighted && rowHighlighted(i) ? classes.tableHighlightedRow : null,
+                          !!rowHighlightedAlt && rowHighlightedAlt(i) ? classes.tableHighlightedAltRow : null,
+                          !!rowSecondaryHighlighted && rowSecondaryHighlighted(i)
+                            ? classes.tableSecondaryHighlightedRow
+                            : null,
+                          !!rowDisabled && rowDisabled(i) ? classes.tableDisabledRow : null,
+                          !!onDoubleClick && classes.clickable,
+                        )}
+                      >
+                        {selectWithCheckbox && withSelection && (
+                          <TableCell padding="checkbox">
+                            <Checkbox
+                              checked={this.isSelected(i)}
+                              onChange={(e) => this.select(i, e)}
+                              color="primary"
+                            />
+                          </TableCell>
+                        )}
+                        {showOrdinalNumber && (
+                          <TableCell
+                            className={clsx(
+                              withHorizontalScroll && classes.scrollableCell,
+                              !!rowLocked && rowLocked(i) ? classes.tableLockedCell : null,
+                              !!rowHighlighted && rowHighlighted(i) ? classes.tableHighlightedCell : null,
+                              !!rowHighlightedAlt && rowHighlightedAlt(i) ? classes.tableHighlightedAltCell : null,
+                              !!rowSecondaryHighlighted && rowSecondaryHighlighted(i)
+                                ? classes.tableSecondaryHighlightedCell
+                                : null,
+                              !!rowDisabled && rowDisabled(i) ? classes.tableDisabledCell : null,
+                              aligns.length > 0 && classes[aligns[0]],
+                            )}
+                            key={`v-${this.calculateOrdinalNumber(iidx, withPagination, items.length)}-0`}
+                          >
+                            <span>{this.calculateOrdinalNumber(iidx, withPagination, items.length)}</span>
+                          </TableCell>
+                        )}
+                        {localItemFormatters &&
+                          localItemFormatters.map((f, fidx) => {
+                            if (colSpans.length > fidx && !colSpans[fidx]) return null;
+                            // NOTE: The 'f' function can explicitly be set to null, enabling the option to omit
+                            // a column  and suppress its display under specific conditions.
+                            if (f === null) return null;
+                            const isStickyColumn = fidx === stickyFormatterIndex;
+                            return (
+                              <TableCell
+                                colSpan={colSpans.length > fidx ? colSpans[fidx] : 1}
+                                className={clsx(
+                                  withHorizontalScroll && classes.scrollableCell,
+                                  isStickyColumn && classes.stickyColumn,
+                                  isStickyColumn && stickyColumnInheritsBackground && classes.stickyColumnInherit,
+                                  !!rowLocked && rowLocked(i) ? classes.tableLockedCell : null,
+                                  !!rowHighlighted && rowHighlighted(i) ? classes.tableHighlightedCell : null,
+                                  !!rowHighlightedAlt && rowHighlightedAlt(i) ? classes.tableHighlightedAltCell : null,
+                                  !!rowSecondaryHighlighted && rowSecondaryHighlighted(i)
+                                    ? classes.tableSecondaryHighlightedCell
+                                    : null,
+                                  !!rowDisabled && rowDisabled(i) ? classes.tableDisabledCell : null,
+                                  aligns.length > fidx && classes[aligns[fidx]],
+                                )}
+                                key={`v-${iidx}-${fidx}`}
+                              >
+                                {f(i, iidx)}
+                              </TableCell>
+                            );
+                          })}
+                      </TableRow>
+                    );
+                  })}
+              </TableBody>
+              {!!withPagination && !!count && (
+                <TableFooter className={classes.tableFooter}>
+                  <TableRow>
+                    <TablePagination
+                      className={classes.pager}
+                      colSpan={localItemFormatters.length + (selectWithCheckbox ? 1 : 0)}
+                      labelRowsPerPage={formatMessage(intl, "core", "rowsPerPage")}
+                      labelDisplayedRows={({ from, to, count }) => {
+                        if (this.state.ordinalNumberFrom !== from) this.setState({ ordinalNumberFrom: from });
+                        return `${from}-${to} ${formatMessageWithValues(intl, "core", "ofPages")} ${count}`;
+                      }}
+                      count={count}
+                      page={page}
+                      rowsPerPage={rowsPerPage}
+                      rowsPerPageOptions={rowsPerPageOptions}
+                      onRowsPerPageChange={(e) => onChangeRowsPerPage(e.target.value)}
+                      onPageChange={onChangePage}
+                      nextIconButtonText={formatMessage(intl, "core", "Table.nextPage")}
+                      backIconButtonText={formatMessage(intl, "core", "Table.previousPage")}
+                    />
+                  </TableRow>
+                </TableFooter>
+              )}
+            </MUITable>
+          </Box>
+          {withHorizontalScroll && this.state.hasMoreHorizontalContent && (
+            <Box className={classes.tableEdgeFade} aria-hidden="true" />
           )}
-        </MUITable>
+        </Box>
         {(fetching || error) && (
           <Grid className={classes.loader} container justifyContent="center" alignItems="center">
             <ProgressOrError progress={items?.length && fetching} error={error} />{" "}
