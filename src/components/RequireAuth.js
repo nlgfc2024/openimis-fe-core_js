@@ -19,6 +19,7 @@ import {
   ClickAwayListener,
 } from "@material-ui/core";
 import MenuIcon from "@material-ui/icons/Menu";
+import ChevronLeft from "@material-ui/icons/ChevronLeft";
 import Contributions from "./generics/Contributions";
 import FormattedMessage from "./generics/FormattedMessage";
 import MainMenuBar from "./MainMenuBar";
@@ -30,6 +31,7 @@ import { Switch } from "@material-ui/core";
 import { useTranslations } from "../helpers/i18n";
 import { DEFAULT } from "../constants";
 import { configuredAppName } from "../helpers/appName";
+import { SidebarContext, useSidebarState, SIDEBAR_COLLAPSED_WIDTH } from "./SidebarContext";
 
 export const APP_BAR_CONTRIBUTION_KEY = "core.AppBar";
 export const MAIN_MENU_CONTRIBUTION_KEY = "core.MainMenu";
@@ -200,6 +202,49 @@ const useStyles = makeStyles((theme) => ({
     marginLeft: theme.menu.drawer.width,
     marginRight: theme.jrnlDrawer.close.width,
   },
+  sidebarPaper: {
+    overflowX: "hidden",
+    transition: theme.transitions.create("width", {
+      easing: theme.transitions.easing.sharp,
+      duration: theme.transitions.duration.enteringScreen,
+    }),
+  },
+  sidebarPaperCollapsed: {
+    width: theme.menu.drawer.collapsedWidth ?? SIDEBAR_COLLAPSED_WIDTH,
+    transition: theme.transitions.create("width", {
+      easing: theme.transitions.easing.sharp,
+      duration: theme.transitions.duration.leavingScreen,
+    }),
+  },
+  sidebarHeader: {
+    display: "flex",
+    alignItems: "center",
+    flexShrink: 0,
+  },
+  sidebarHeaderCollapsed: {
+    flexDirection: "column",
+    paddingBottom: theme.spacing(1),
+  },
+  sidebarHome: {
+    flexGrow: 1,
+    minWidth: 0,
+    whiteSpace: "nowrap",
+  },
+  sidebarToggle: {
+    color: theme.palette.secondary.main,
+    marginRight: theme.spacing(1),
+    flexShrink: 0,
+  },
+  sidebarToggleCollapsed: {
+    marginRight: 0,
+  },
+  contentSidebarCollapsed: {
+    marginLeft: theme.menu.drawer.collapsedWidth ?? SIDEBAR_COLLAPSED_WIDTH,
+    transition: theme.transitions.create("margin", {
+      easing: theme.transitions.easing.sharp,
+      duration: theme.transitions.duration.leavingScreen,
+    }),
+  },
   appBarNoJournal: {
     paddingRight: 0,
   },
@@ -226,6 +271,8 @@ const RequireAuth = (props) => {
   const history = useHistory();
   const modulesManager = useModulesManager();
   const auth = useAuthentication();
+  const sidebar = useSidebarState();
+  const { formatMessage: formatCoreMessage } = useTranslations("core", modulesManager);
   // TODO: deprecate openimis-fe-core_js as a module config key
   const menuLeft =
     modulesManager.getConf("openimis-fe-core_js", "menuLeft") || modulesManager.getConf("fe-core", "menuLeft") || false;
@@ -264,33 +311,56 @@ const RequireAuth = (props) => {
           className={classes.drawer}
           variant="permanent"
           classes={{
-            paper: classes.drawerPaper,
+            paper: clsx(classes.drawerPaper, classes.sidebarPaper, sidebar.collapsed && classes.sidebarPaperCollapsed),
           }}
           anchor="left"
+          PaperProps={{ component: "nav", id: "main-sidebar", "aria-label": formatCoreMessage("sidebar.label") }}
         >
-          <Button className={classes.appName} onClick={(e) => (window.location.href = "/front")}>
-            {isAppBarMenu && (
-              <Hidden smDown implementation="css">
-                <img className={classes.logo} src={logo} alt="Logo of openIMIS" />
-              </Hidden>
-            )}
-            {!disableTextLogo && appNameLabel}
-            <Hidden smDown implementation="css">
-              <Tooltip title={modulesManager.getModulesVersions().join(", ")}>
-                <Typography variant="caption" className={classes.appVersions}>
-                  {modulesManager.getOpenIMISVersion()}
-                </Typography>
-              </Tooltip>
-            </Hidden>
-          </Button>
-          <div className={classes.drawerContainer}></div>
-          <MainMenuBar {...others} menuVariant="Drawer" contributionKey={MAIN_MENU_CONTRIBUTION_KEY}>
-            <Divider />
-          </MainMenuBar>
-          <div />
+          <div className={clsx(classes.sidebarHeader, sidebar.collapsed && classes.sidebarHeaderCollapsed)}>
+            <Button
+              className={clsx(classes.appName, classes.sidebarHome)}
+              onClick={(e) => (window.location.href = "/front")}
+            >
+              {(isAppBarMenu || sidebar.collapsed) && <img className={classes.logo} src={logo} alt="Logo of openIMIS" />}
+              {!sidebar.collapsed && !disableTextLogo && appNameLabel}
+              {!sidebar.collapsed && (
+                <Hidden smDown implementation="css">
+                  <Tooltip title={modulesManager.getModulesVersions().join(", ")}>
+                    <Typography variant="caption" className={classes.appVersions}>
+                      {modulesManager.getOpenIMISVersion()}
+                    </Typography>
+                  </Tooltip>
+                </Hidden>
+              )}
+            </Button>
+            <Tooltip
+              title={formatCoreMessage(sidebar.collapsed ? "sidebar.expand" : "sidebar.collapse")}
+              placement="right"
+            >
+              <IconButton
+                className={clsx(classes.sidebarToggle, sidebar.collapsed && classes.sidebarToggleCollapsed)}
+                onClick={sidebar.toggle}
+                aria-controls="main-sidebar"
+                aria-expanded={!sidebar.collapsed}
+                aria-label={formatCoreMessage(sidebar.collapsed ? "sidebar.expand" : "sidebar.collapse")}
+              >
+                {sidebar.collapsed ? <MenuIcon /> : <ChevronLeft />}
+              </IconButton>
+            </Tooltip>
+          </div>
+          <SidebarContext.Provider value={sidebar}>
+            <MainMenuBar {...others} menuVariant="Drawer" contributionKey={MAIN_MENU_CONTRIBUTION_KEY}>
+              <Divider />
+            </MainMenuBar>
+          </SidebarContext.Provider>
         </Drawer>
         {showJournalSidebar && <JournalDrawer open={isDrawerOpen} handleDrawer={setDrawerOpen.toggle} />}
-        <main className={clsx(classes.contentShiftLeftSideMenu, { [classes.contentNoJournal]: !showJournalSidebar })}>
+        <main
+          className={clsx(classes.contentShiftLeftSideMenu, {
+            [classes.contentSidebarCollapsed]: sidebar.collapsed,
+            [classes.contentNoJournal]: !showJournalSidebar,
+          })}
+        >
           {children}
         </main>
       </>
