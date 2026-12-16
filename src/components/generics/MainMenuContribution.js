@@ -6,7 +6,8 @@ import MuiAccordionDetails from "@material-ui/core/AccordionDetails";
 import MuiAccordionSummary from "@material-ui/core/AccordionSummary";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import Typography from "@material-ui/core/Typography";
-import { withTheme, withStyles } from "@material-ui/core/styles";
+import { withTheme, withStyles, alpha } from "@material-ui/core/styles";
+import clsx from "clsx";
 import ListItem from "@material-ui/core/ListItem";
 import ListItemIcon from "@material-ui/core/ListItemIcon";
 import ListItemText from "@material-ui/core/ListItemText";
@@ -21,10 +22,13 @@ import {
   Grow,
   Paper,
   ClickAwayListener,
+  ButtonBase,
+  Tooltip,
 } from "@material-ui/core";
 import withModulesManager from "../../helpers/modules";
 import { _historyPush } from "../../helpers/history";
 import { menuEntryMatchesLocationPath } from "../../helpers/utils";
+import { SidebarContext } from "../SidebarContext";
 
 
 const styles = (theme) => ({
@@ -52,6 +56,44 @@ const styles = (theme) => ({
   },
   popper: {
     zIndex: 1200,
+  },
+  railItem: {
+    width: "100%",
+    height: 56,
+    backgroundColor: theme.palette.primary.main,
+    color: theme.palette.secondary.main,
+    borderBottom: `1px solid ${alpha(theme.palette.secondary.main, 0.12)}`,
+    transition: theme.transitions.create(["background-color", "box-shadow"], {
+      duration: theme.transitions.duration.shortest,
+    }),
+    "&:hover, &$railItemOpen, &.Mui-focusVisible": {
+      backgroundColor: alpha(theme.palette.primary.main, 0.85),
+    },
+  },
+  railItemActive: {
+    boxShadow: `inset 4px 0 0 ${theme.palette.secondary.main}`,
+  },
+  railItemOpen: {},
+  railLetter: {
+    fontSize: theme.menu.drawer.fontSize,
+    fontWeight: 600,
+  },
+  railPopper: {
+    zIndex: theme.zIndex.modal,
+  },
+  railFlyout: {
+    minWidth: 240,
+    marginLeft: theme.spacing(0.5),
+    overflow: "hidden",
+  },
+  railFlyoutHeading: {
+    padding: theme.spacing(1.5, 2),
+    backgroundColor: theme.palette.primary.main,
+    color: theme.palette.secondary.main,
+    fontWeight: 600,
+  },
+  railFlyoutItem: {
+    color: theme.palette.primary.main,
   },
 });
 
@@ -175,8 +217,31 @@ class MainMenuContribution extends Component {
     this.state = {
       expanded: props.isInitiallyOpen || false,
       anchorRef: React.createRef(),
+      railOpen: false,
     };
+    this.railAnchorRef = React.createRef();
   }
+
+  static contextType = SidebarContext;
+
+  toggleRail = () => {
+    this.setState((state) => ({ railOpen: !state.railOpen }));
+  };
+
+  closeRail = (event) => {
+    if (event && this.railAnchorRef.current?.contains(event.target)) {
+      return;
+    }
+    this.setState({ railOpen: false });
+  };
+
+  handleRailSelect = (e, route) => {
+    // keep ctrl/middle click opening a new tab
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    this.setState({ railOpen: false });
+    this.redirect(route);
+  };
 
   toggleExpanded = (event) => {
     this.setState({ expanded: !this.state.expanded });
@@ -285,6 +350,82 @@ class MainMenuContribution extends Component {
     );
   };
 
+  // Collapsed sidebar: one icon per menu, its entries in a flyout beside the rail
+  railMenu = (entries) => {
+    const { classes, header, icon, menuId } = this.props;
+    const { railOpen } = this.state;
+    const isActive = entries.some(menuEntryMatchesLocationPath);
+    const flyoutId = `${menuId}-rail-flyout`;
+    return (
+      <Fragment>
+        <Tooltip title={header} placement="right" disableHoverListener={railOpen} disableFocusListener={railOpen}>
+          <ButtonBase
+            ref={this.railAnchorRef}
+            className={clsx(classes.railItem, isActive && classes.railItemActive, railOpen && classes.railItemOpen)}
+            onClick={this.toggleRail}
+            aria-label={typeof header === "string" ? header : undefined}
+            aria-haspopup="menu"
+            aria-expanded={railOpen}
+            aria-controls={railOpen ? flyoutId : undefined}
+          >
+            {icon || (
+              <span className={classes.railLetter} aria-hidden>
+                {typeof header === "string" ? header.charAt(0).toUpperCase() : "•"}
+              </span>
+            )}
+          </ButtonBase>
+        </Tooltip>
+        <Popper
+          open={railOpen}
+          anchorEl={this.railAnchorRef.current}
+          placement="right-start"
+          className={classes.railPopper}
+          modifiers={{ preventOverflow: { boundariesElement: "viewport" } }}
+          transition
+        >
+          {({ TransitionProps }) => (
+            <Grow {...TransitionProps} style={{ transformOrigin: "left top" }}>
+              <Paper className={classes.railFlyout} elevation={8}>
+                <ClickAwayListener onClickAway={this.closeRail}>
+                  <div>
+                    <Typography variant="subtitle2" className={classes.railFlyoutHeading}>
+                      {header}
+                    </Typography>
+                    <MenuList
+                      id={flyoutId}
+                      autoFocusItem={railOpen}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape" || e.key === "Tab") {
+                          this.setState({ railOpen: false });
+                          if (e.key === "Escape") this.railAnchorRef.current?.focus();
+                        }
+                      }}
+                    >
+                      {entries.map((entry, idx) => (
+                        <MenuItem
+                          key={`${header}_${idx}_railItem`}
+                          component="a"
+                          href={`${process.env.PUBLIC_URL || ""}${entry.route}`}
+                          className={classes.railFlyoutItem}
+                          selected={menuEntryMatchesLocationPath(entry)}
+                          divider={!!entry.withDivider}
+                          onClick={(e) => this.handleRailSelect(e, entry.route)}
+                        >
+                          {entry.icon && <ListItemIcon>{entry.icon}</ListItemIcon>}
+                          <ListItemText primary={entry.text} />
+                        </MenuItem>
+                      ))}
+                    </MenuList>
+                  </div>
+                </ClickAwayListener>
+              </Paper>
+            </Grow>
+          )}
+        </Popper>
+      </Fragment>
+    );
+  };
+
   render() {
     const { menuVariant, modulesManager } = this.props;
     const allEntries = modulesManager.getMenuEntries();
@@ -293,6 +434,8 @@ class MainMenuContribution extends Component {
     );
     if (menuVariant === "AppBar") {
       return this.appBarMenu(updatedEntries);
+    } else if (this.context?.collapsed) {
+      return this.railMenu(updatedEntries);
     } else {
       return this.drawerMenu(updatedEntries);
     }
