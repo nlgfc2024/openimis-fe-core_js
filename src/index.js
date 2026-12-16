@@ -24,6 +24,7 @@ import AmountInput from "./components/inputs/AmountInput";
 import NumberInput from "./components/inputs/NumberInput";
 import FakeInput from "./components/inputs/FakeInput";
 import MainMenuContribution from "./components/generics/MainMenuContribution";
+import { SidebarContext, useSidebar } from "./components/SidebarContext";
 import ProgressOrError from "./components/generics/ProgressOrError";
 import ProxyPage from "./components/generics/ProxyPage";
 import PublishedComponent from "./components/generics/PublishedComponent";
@@ -335,6 +336,8 @@ export {
   FormattedMessage,
   NumberInput,
   MainMenuContribution,
+  SidebarContext,
+  useSidebar,
   ProgressOrError,
   AsyncJobProgress,
   useAsyncJob,
