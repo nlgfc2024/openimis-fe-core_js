@@ -25,12 +25,11 @@ import MainMenuBar from "./MainMenuBar";
 import JournalDrawer from "./JournalDrawer";
 import { useBoolean, useAuthentication } from "../helpers/hooks";
 import LanguageQuickPicker from "../pickers/LanguageQuickPicker";
-import FormControlLabel from '@material-ui/core/FormControlLabel';
+import FormControlLabel from "@material-ui/core/FormControlLabel";
 import { Switch } from "@material-ui/core";
 import { useTranslations } from "../helpers/i18n";
 import { DEFAULT } from "../constants";
 import { configuredAppName } from "../helpers/appName";
-
 
 export const APP_BAR_CONTRIBUTION_KEY = "core.AppBar";
 export const MAIN_MENU_CONTRIBUTION_KEY = "core.MainMenu";
@@ -64,9 +63,9 @@ const useStyles = makeStyles((theme) => ({
       duration: theme.transitions.duration.leavingScreen,
     }),
     backgroundColor: theme.palette.secondary.second,
-    color: theme.palette.text.primary
+    color: theme.palette.text.primary,
   },
-  
+
   toolbarDrawerLogout: {
     color: theme.palette.text.primary,
     button: {
@@ -74,7 +73,7 @@ const useStyles = makeStyles((theme) => ({
       color: theme.palette.text.primary,
     },
   },
-  
+
   appBarShift: {
     width: `calc(100% - ${theme.menu.drawer.width})`,
     marginLeft: theme.menu.drawer.width,
@@ -101,16 +100,16 @@ const useStyles = makeStyles((theme) => ({
       width: theme.menu.drawer.width,
       flexShrink: 0,
     },
-    backgroundColor: theme.menu.drawer.backgroundColor
+    backgroundColor: theme.menu.drawer.backgroundColor,
   },
   drawerHeader: {
     ...theme.mixins.toolbar,
     margin: theme.spacing(1, 0, 1, 0),
-    backgroundColor: theme.menu.drawer.backgroundColor
+    backgroundColor: theme.menu.drawer.backgroundColor,
   },
   drawerPaper: {
     width: theme.menu.drawer.width,
-    backgroundColor: theme.menu.drawer.backgroundColor
+    backgroundColor: theme.menu.drawer.backgroundColor,
   },
   content: {
     flexGrow: 1,
@@ -188,10 +187,10 @@ const useStyles = makeStyles((theme) => ({
   },
   drawerPaper: {
     width: theme.menu.drawer.width,
-    backgroundColor: theme.menu.drawer.backgroundColor
+    backgroundColor: theme.menu.drawer.backgroundColor,
   },
   drawerContainer: {
-    overflow: 'auto',
+    overflow: "auto",
   },
   contentShiftLeftSideMenu: {
     transition: theme.transitions.create("margin", {
@@ -199,7 +198,13 @@ const useStyles = makeStyles((theme) => ({
       duration: theme.transitions.duration.enteringScreen,
     }),
     marginLeft: theme.menu.drawer.width,
-    marginRight: theme.jrnlDrawer.close.width
+    marginRight: theme.jrnlDrawer.close.width,
+  },
+  appBarNoJournal: {
+    paddingRight: 0,
+  },
+  contentNoJournal: {
+    marginRight: 0,
   },
 }));
 
@@ -213,7 +218,8 @@ const RequireAuth = (props) => {
     setSecondaryCalendar,
     onEconomicDialogOpen,
     ...others
-  } = props;  const [isOpen, setOpen] = useBoolean();
+  } = props;
+  const [isOpen, setOpen] = useBoolean();
   const [isDrawerOpen, setDrawerOpen] = useBoolean();
   const theme = useTheme();
   const classes = useStyles();
@@ -221,13 +227,9 @@ const RequireAuth = (props) => {
   const modulesManager = useModulesManager();
   const auth = useAuthentication();
   // TODO: deprecate openimis-fe-core_js as a module config key
-  const menuLeft = modulesManager.getConf("openimis-fe-core_js", "menuLeft")
-    || modulesManager.getConf("fe-core", "menuLeft") || false;
-  const calendarSwitch = modulesManager.getConf(
-    "fe-core",
-    "allowSecondCalendar",
-    false,
-  );
+  const menuLeft =
+    modulesManager.getConf("openimis-fe-core_js", "menuLeft") || modulesManager.getConf("fe-core", "menuLeft") || false;
+  const calendarSwitch = modulesManager.getConf("fe-core", "allowSecondCalendar", false);
   const isWorker = modulesManager.getConf("fe-core", "isWorker", DEFAULT.IS_WORKER);
   const showJournalSidebar = modulesManager.getConf("fe-core", "showJournalSidebar", DEFAULT.SHOW_JOURNAL_SIDEBAR);
   // `appName` from the backend ModuleConfiguration wins; otherwise keep the
@@ -245,24 +247,27 @@ const RequireAuth = (props) => {
 
   if (menuLeft) {
     return (
-    <>
-      <AppBar position="fixed" className={classes.appBarDrawer}>
-        <Toolbar className={classes.toolbarDrawer}>
-          <Contributions {...others} contributionKey={APP_BAR_CONTRIBUTION_KEY}>
-            <div className={classes.grow} />
-          </Contributions>
-          <LogoutButton className={classes.toolbarDrawerLogout}/>
-          <Help />
-        </Toolbar>
-      </AppBar>
-      <Drawer
-        className={classes.drawer}
-        variant="permanent"
-        classes={{
-          paper: classes.drawerPaper,
-        }}
-        anchor="left"
-      >
+      <>
+        <AppBar
+          position="fixed"
+          className={clsx(classes.appBarDrawer, { [classes.appBarNoJournal]: !showJournalSidebar })}
+        >
+          <Toolbar className={classes.toolbarDrawer}>
+            <Contributions {...others} contributionKey={APP_BAR_CONTRIBUTION_KEY}>
+              <div className={classes.grow} />
+            </Contributions>
+            <LogoutButton className={classes.toolbarDrawerLogout} />
+            <Help />
+          </Toolbar>
+        </AppBar>
+        <Drawer
+          className={classes.drawer}
+          variant="permanent"
+          classes={{
+            paper: classes.drawerPaper,
+          }}
+          anchor="left"
+        >
           <Button className={classes.appName} onClick={(e) => (window.location.href = "/front")}>
             {isAppBarMenu && (
               <Hidden smDown implementation="css">
@@ -271,27 +276,25 @@ const RequireAuth = (props) => {
             )}
             {!disableTextLogo && appNameLabel}
             <Hidden smDown implementation="css">
-            <Tooltip title={modulesManager.getModulesVersions().join(", ")}>
-              <Typography variant="caption" className={classes.appVersions}>
-                {modulesManager.getOpenIMISVersion()}
-              </Typography>
-            </Tooltip>
-          </Hidden>
+              <Tooltip title={modulesManager.getModulesVersions().join(", ")}>
+                <Typography variant="caption" className={classes.appVersions}>
+                  {modulesManager.getOpenIMISVersion()}
+                </Typography>
+              </Tooltip>
+            </Hidden>
           </Button>
-            <div className={classes.drawerContainer}></div>
-              <MainMenuBar {...others} menuVariant="Drawer" contributionKey={MAIN_MENU_CONTRIBUTION_KEY}>
-                <Divider />
-              </MainMenuBar>
-            <div/>
-            </Drawer>  
-          <JournalDrawer open={isDrawerOpen} handleDrawer={setDrawerOpen.toggle} />
-      <main
-        className={classes.contentShiftLeftSideMenu}
-      >
-        {children}
-      </main>
-    </>
-    )
+          <div className={classes.drawerContainer}></div>
+          <MainMenuBar {...others} menuVariant="Drawer" contributionKey={MAIN_MENU_CONTRIBUTION_KEY}>
+            <Divider />
+          </MainMenuBar>
+          <div />
+        </Drawer>
+        {showJournalSidebar && <JournalDrawer open={isDrawerOpen} handleDrawer={setDrawerOpen.toggle} />}
+        <main className={clsx(classes.contentShiftLeftSideMenu, { [classes.contentNoJournal]: !showJournalSidebar })}>
+          {children}
+        </main>
+      </>
+    );
   }
   const { formatMessage } = useTranslations(module, modulesManager);
   return (
